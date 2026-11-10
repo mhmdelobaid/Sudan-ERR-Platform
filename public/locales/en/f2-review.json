@@ -22,7 +22,6 @@
     "youVoted": "You voted",
     "notVoted": "Not voted yet",
     "version": "Version",
-    "ownLocality": "Your locality",
     "rate": "State exchange rate"
   },
   "details": {
@@ -39,7 +38,7 @@
     "progress": "{{count}} of {{quorum}} votes",
     "help": "Each line goes with the majority (at least 2 of {{quorum}} reps); the project is rejected if two or more reps reject it. The decision is made once everyone has voted; you can change your vote until then.",
     "notCounted": "not counted",
-    "notCountedHelp": "This vote no longer counts: the rep has moved to the F1's own locality or another state, or their account is no longer active."
+    "notCountedHelp": "This vote no longer counts: the rep has moved to another state, or their account is no longer active."
   },
   "lines": {
     "title": "F1 budget lines",
@@ -91,10 +90,8 @@
     "invalid_ballot": "Invalid ballot.",
     "ballot_must_cover_every_line": "You must vote on every line.",
     "note_required_for_conditional_or_reject": "Give a reason for each conditional or rejected line.",
-    "server_error": "Something went wrong. Please try again.",
-    "own_locality": "You can't vote on an F1 from your own locality."
+    "server_error": "Something went wrong. Please try again."
   },
-  "ownLocality": "This F1 is from your own locality, so you don't vote on it. Three reps from other localities decide.",
   "localityAck": {
     "yes": "Locality acknowledged",
     "yesOn": "The locality acknowledged it on {{date}}",

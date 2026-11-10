@@ -56,7 +56,6 @@ export function withJsonErrors(handler: (req: NextApiRequest, res: NextApiRespon
 const KNOWN_ERRORS: Record<string, number> = {
     // F-2
     only_state_reps_can_vote: 403,
-    own_locality: 403,
     // User management (superadmin only)
     only_superadmin: 403,
     cannot_change_self: 403,

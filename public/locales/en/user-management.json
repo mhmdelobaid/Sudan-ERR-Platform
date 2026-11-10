@@ -69,7 +69,7 @@
   },
   "roomSearch": "Search room, locality or state",
   "roomInactive": "not activated",
-  "repRoomNote": "Pick the room of the rep's locality: reps don't vote on F1s from their own locality.",
+  "repRoomNote": "Pick the room of the rep's locality: the rep votes on F1s from every locality of that state, their own included.",
   "selfNote": "You can't change your own role or status.",
   "edit": "Edit",
   "save": "Save",
