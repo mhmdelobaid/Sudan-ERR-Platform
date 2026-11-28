@@ -14,7 +14,8 @@ export default function Document() {
         <meta name="apple-mobile-web-app-title" content="Calculator" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <link rel="apple-touch-icon" href="/icons/disguise/calculator-180.png" />
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" href="/icons/disguise/calculator-192.png" />
+        <link rel="shortcut icon" href="/favicon.ico" />
       </Head>
       <body>
         <Main />

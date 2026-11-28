@@ -1,7 +1,7 @@
 // public/sw.js
 // Dynamic cache versioning: Increment this version number when deploying to invalidate old caches
 // The service worker file itself will be updated on deployment, triggering a new install
-const CACHE_VERSION = '6'; // Increment this on each deployment to invalidate old caches
+const CACHE_VERSION = '7'; // Increment this on each deployment to invalidate old caches
 const CACHE_NAME = `offline-chatbot-cache-v${CACHE_VERSION}`;
 
 // Static assets to pre-cache (excluding HTML pages for network-first strategy)

@@ -553,8 +553,8 @@
     "name": "Name under the icon",
     "namePlaceholder": "Calculator",
     "save": "Save",
-    "saved": "Saved on this phone.",
-    "howTo": "Choose before adding the app to your home screen. If it is already there, remove it and add it again (Share → Add to Home Screen on iPhone; ⋮ → Add to Home screen on Android). Or just use it in the browser and close the tab after."
+    "saved": "Saved on this phone. If the app is already on your home screen, its old icon won’t change by itself: remove it and add it again.",
+    "howTo": "Choose before adding the app to your home screen. If it is already there, remove it and add it again (Share → Add to Home Screen on iPhone; ⋮ → Add to Home screen on Android; on a computer, remove it from the Dock or app list and install it again from the browser). Or just use it in the browser and close the tab after."
   },
   "rates": {
     "title": "State exchange rates",

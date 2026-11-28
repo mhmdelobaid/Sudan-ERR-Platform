@@ -11,6 +11,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
   res.setHeader('Content-Type', 'application/manifest+json');
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).json({
+    id: '/', // one identity whatever look is chosen, so an installed copy can pick up a new icon
     name,
     short_name: name,
     start_url: '/',
