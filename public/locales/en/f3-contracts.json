@@ -6,7 +6,7 @@
   "backToMenu": "Back to menu",
   "state": {
     "ready": "Contract ready",
-    "portalReview": "Waiting for portal review",
+    "portalReview": "Waiting for the working group and the partner",
     "preparing": "Contract being prepared",
     "signed": "Signed by the room",
     "toSign": "Waiting for room signatures",
@@ -23,7 +23,7 @@
   "budget": "Requested budget",
   "signedInPortal": "The signed copy is in the portal with the Partner team.",
   "notSignedYet": "The signed copy hasn't been uploaded yet.",
-  "portalReviewNote": "The project passed screening and is in the portal for its final review before the contract is made.",
+  "portalReviewNote": "The project passed screening. It waits for the project working group to confirm, then for the intermediate partner's final review before the contract is made.",
   "preparingNote": "The project is approved and the Partner team is preparing the contract in the portal.",
   "errors": {
     "unauthorized": "Your session has expired. Please log in again.",

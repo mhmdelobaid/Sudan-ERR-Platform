@@ -136,6 +136,31 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                     });
                 }
 
+                // An F1 is filed under its room's state (bug 18 Nov 2026: a room could send an F1 under another
+                // state; it then queued for its own state's reps under the other state's name). Rooms with no
+                // state on record are left as before.
+                const { data: roomRow } = await authenticatedClient
+                    .from('emergency_rooms')
+                    .select('states ( state_name, state_name_ar )')
+                    .eq('id', roomId)
+                    .maybeSingle();
+                const roomPlace: any = roomRow ? (Array.isArray((roomRow as any).states) ? (roomRow as any).states[0] : (roomRow as any).states) : null;
+                if (roomPlace?.state_name) {
+                    const names = [roomPlace.state_name, roomPlace.state_name_ar].filter(Boolean);
+                    const sent = typeof formData.state === 'string' ? formData.state.trim() : '';
+                    if (!sent) {
+                        formData.state = String(currentLanguage || formData.language || 'en').startsWith('ar')
+                            ? (roomPlace.state_name_ar || roomPlace.state_name)
+                            : roomPlace.state_name;
+                    } else if (!names.includes(sent)) {
+                        return res.status(400).json({
+                            success: false,
+                            code: 'state_not_room',
+                            message: 'The work plan must be under the room\'s own state',
+                        });
+                    }
+                }
+
                 const grantSegment =
                     formData.grant_segment === undefined || formData.grant_segment === null
                         ? null

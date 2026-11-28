@@ -26,6 +26,8 @@
   "enterOfficerName": "Ingrese el nombre del oficial del programa",
   "submit": "Enviar",
   "formSubmitted": "Su solicitud ha sido enviada con éxito.",
+  "formSubmittedNext": "Puede seguirla en Estado del proyecto.",
+  "stateFromRoom": "El estado viene de la sala.",
   "submissionFailed": "El envío falló. Por favor, inténtelo de nuevo más tarde.",
   "Supporting hospitals": "Apoyar hospitales",
   "Operating the health center in the neighborhood": "Operar el centro de salud en el vecindario",

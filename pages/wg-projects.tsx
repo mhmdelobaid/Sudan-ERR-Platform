@@ -12,6 +12,7 @@ import Button from '../components/ui/Button';
 import { newSupabase } from '../services/newSupabaseClient';
 import StatusChip from '../components/ui/StatusChip';
 import Icon from '../components/ui/Icon';
+import { projectTitle, expenseLabel } from '../services/f1Labels';
 
 type Verdict = 'approve' | 'conditional' | 'reject';
 type LccStatus = 'no_working_group' | 'waiting' | 'approved' | 'returned' | 'not_needed';
@@ -111,6 +112,8 @@ const WgProjects: React.FC = () => {
     const [noteFor, setNoteFor] = useState<string | null>(null);   // list: project whose feedback box is open
     const [projectFilter, setProjectFilter] = useState<string>('');   // national project shown ('' = all)
     const [isSuper, setIsSuper] = useState(false);
+    // false when this working-group account isn't in any working group yet (null: not known)
+    const [inGroup, setInGroup] = useState<boolean | null>(null);
     const [allFundProjects, setAllFundProjects] = useState<{ id: string; name_en: string; name_ar: string | null }[]>([]);
 
     useEffect(() => {
@@ -138,6 +141,7 @@ const WgProjects: React.FC = () => {
             const data = await res.json();
             if (!res.ok || !data.success) throw new Error(data.code);
             setRows(data.projects);
+            setInGroup(typeof data.in_group === 'boolean' ? data.in_group : null);
             setExpanded(prev => {
                 if (Object.keys(prev).length > 0) return prev;
                 const open: Record<string, boolean> = {};
@@ -227,7 +231,12 @@ const WgProjects: React.FC = () => {
             const n = l.activity_id && detail?.activityNames[l.activity_id];
             return (n && (isAr ? n.ar : n.en)) || '—';
         }
-        return (l.expense_id && detail?.expenseNames[l.expense_id]) || l.description || '—';
+        return (l.expense_id && detail?.expenseNames[l.expense_id] && expenseLabel(detail.expenseNames[l.expense_id], i18n)) || l.description || '—';
+    };
+    // «البند 1», «البند 2»… in the same order as the F-1 lines (keys are a0/a1… or e0/e1…)
+    const lineNo = (key: string) => {
+        const i = detail?.lines.findIndex(l => l.key === key) ?? -1;
+        return i >= 0 ? i + 1 : (parseInt(key.slice(1), 10) || 0) + 1;
     };
 
 
@@ -304,7 +313,9 @@ const WgProjects: React.FC = () => {
                         {loadingList ? (
                             <div className="bg-white rounded-2xl shadow-md p-4 text-gray-600">{t('loading')}</div>
                         ) : shownRows.length === 0 ? (
-                            <div className="bg-white rounded-2xl shadow-md p-4 text-gray-600">{t('empty.all')}</div>
+                            <div className="bg-white rounded-2xl shadow-md p-4 text-gray-600">
+                                {inGroup === false && !isSuper ? t('empty.noGroup') : t('empty.all')}
+                            </div>
                         ) : (
                             <>
                                 <div className={`rounded-2xl p-4 text-sm font-semibold ${totalWaiting > 0 ? 'bg-brand-orangeSoft text-gray-900' : 'bg-white text-gray-700 shadow-md'}`}>
@@ -352,7 +363,7 @@ const WgProjects: React.FC = () => {
                                                                 <button type="button" onClick={() => openProject(r.id)} className="w-full text-start group">
                                                                     <div className="flex items-start justify-between gap-2">
                                                                         <div className="min-w-0">
-                                                                            <p className="font-bold text-gray-900 mb-0 group-hover:underline">{r.project_name || '—'}</p>
+                                                                            <p className="font-bold text-gray-900 mb-0 group-hover:underline line-clamp-2">{projectTitle(r.project_name, r.project_objectives)}</p>
                                                                             <p className="text-sm text-gray-600 mb-0">{roomName(r)}</p>
                                                                             <p className={`text-xs mb-0 ${r.locality_ack ? 'text-emerald-700' : 'text-gray-500'}`}>{r.locality_ack ? <><Icon name="check_circle" size={16} className="inline-block align-text-bottom me-1" />{t('localityAck.yes')}</> : t('localityAck.no')}</p>
                                                                         </div>
@@ -428,7 +439,7 @@ const WgProjects: React.FC = () => {
                         <section className="bg-white rounded-2xl shadow-md p-4 space-y-2">
                             <div className="flex items-start justify-between gap-2">
                                 <div>
-                                    <h2 className="text-lg font-bold mb-0">{detail.project.project_name || '—'}</h2>
+                                    <h2 className="text-lg font-bold mb-0 line-clamp-3">{projectTitle(detail.project.project_name, detail.project.project_objectives, 140)}</h2>
                                     <p className="text-sm text-gray-600 mb-0">{roomName(detail.project)} · {detail.project.locality || '—'} · {detail.project.state || '—'} · {t('card.version')} {detail.project.version}</p>
                                     {detail.project.fund_project_id && !isSuper && <p className="text-sm mt-1 mb-0"><span className="text-gray-500">{t('fundProject')}: </span><b className="text-gray-900">{fundLabel(detail.project)}</b></p>}
                                     {isSuper && allFundProjects.length > 0 && (
@@ -511,7 +522,7 @@ const WgProjects: React.FC = () => {
                                                 <span className="font-semibold text-gray-700">{b.voter_name || '—'}:</span>
                                                 {b.line_votes.map(v => (
                                                     <span key={v.key} className={`rounded-full px-2 py-0.5 ${VERDICT_CHIP[v.verdict]}`} title={v.note || ''}>
-                                                        {v.key.replace(/^[ae]/, '#')}{' '}{t(`f2.verdict.${v.verdict}`)}
+                                                        {t('f1.line', { n: lineNo(v.key) })}{' '}{t(`f2.verdict.${v.verdict}`)}
                                                     </span>
                                                 ))}
                                                 {b.overall_note && <span className="text-gray-600">— {b.overall_note}</span>}

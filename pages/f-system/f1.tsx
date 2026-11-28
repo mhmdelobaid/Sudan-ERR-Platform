@@ -229,8 +229,8 @@ export default function F1WorkPlansPage() {
           roomScope={roomScope}
           showCurrency={canSetCurrency}
           onDraftSubmitted={() => {
-            setProjectToEdit(null);
-            setView('application');
+            // Stay on the form's own "sent" message; its button goes back (bug 18 Nov 2026: it used to jump
+            // straight back to the drafts list with no word that the F1 had been sent)
             fetchDrafts();
           }}
         />

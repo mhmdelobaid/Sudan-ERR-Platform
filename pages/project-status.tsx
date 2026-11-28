@@ -6,6 +6,7 @@ import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 import { newSupabase } from '../services/newSupabaseClient';
 import appI18n from '../services/i18n';
 import ProjectFileLink from '../components/ui/ProjectFileLink';
+import StatusChip from '../components/ui/StatusChip';
 import enProjectStatus from '../public/locales/en/project-status.json';
 import arProjectStatus from '../public/locales/ar/project-status.json';
 import esProjectStatus from '../public/locales/es/project-status.json';
@@ -61,20 +62,13 @@ type ProjectRow = {
 
 const PAGE_SIZE = 20;
 
-const STATUS_FILTERS = ['', 'pending', 'screened', 'feedback', 'approved', 'rejected'] as const;
-
-const statusColor = (status: string) => {
-  if (status === 'active') return 'text-emerald-300';
-  if (status === 'pending') return 'text-brand-orange';
-  if (status === 'feedback') return 'text-[#9BB0D4]';
-  if (status === 'approved') return 'text-emerald-200';
-  if (status === 'screened') return 'text-sky-300';
-  if (status === 'rejected') return 'text-red-300';
-  return 'text-[#a8b6cc]';
-};
+// The response's own status names, the same as the dashboard and every other screen (services/responseStatus.ts).
+// Active and completed projects aren't listed here, so they have no filter.
+const STATUS_FILTERS = ['', 'pending', 'checkin', 'waiting', 'suspended'] as const;
 
 const ProjectStatus: React.FC<ProjectStatusProps> = ({ onReturnToMenu, onEditProject }) => {
   const { t, i18n } = useTranslation(['project-status', 'projectStatus']);
+  const { t: tStatus } = useTranslation('status');
   // Sync before paint — hook instance may differ from services/i18n.
   ensureProjectStatusBundles(i18n);
 
@@ -274,13 +268,6 @@ const ProjectStatus: React.FC<ProjectStatusProps> = ({ onReturnToMenu, onEditPro
     return d.toLocaleString(i18n.language);
   };
 
-  const statusLabel = (status: string) => {
-    if (status === 'feedback') return t('feedbackStatus');
-    const key = status;
-    const translated = t(key);
-    return translated === key ? status : translated;
-  };
-
   const localityLabel = (p: ProjectRow) =>
     p.locality || p.state || p.project_name || t('workPlan');
 
@@ -288,7 +275,7 @@ const ProjectStatus: React.FC<ProjectStatusProps> = ({ onReturnToMenu, onEditPro
     () =>
       STATUS_FILTERS.map((value) => ({
         value,
-        label: value === '' ? t('filterAll') : statusLabel(value),
+        label: value === '' ? t('filterAll') : tStatus(value),
       })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [t, i18n.language]
@@ -386,11 +373,7 @@ const ProjectStatus: React.FC<ProjectStatusProps> = ({ onReturnToMenu, onEditPro
                             {formatDate(project.submitted_at || project.date, true)}
                           </td>
                           <td className="px-3 py-2.5">
-                            <span
-                              className={`text-xs font-semibold ${statusColor(project.status)}`}
-                            >
-                              {statusLabel(project.status)}
-                            </span>
+                            <StatusChip status={project.status} />
                           </td>
                           <td className="px-2 py-2.5 text-[#8a97ab]">
                             {open ? (

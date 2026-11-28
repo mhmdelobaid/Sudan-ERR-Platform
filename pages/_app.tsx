@@ -17,6 +17,18 @@ function MyApp({ Component, pageProps }) {
   useEffect(() => { applyAppLook(); }, []);
   const router = useRouter();
 
+  // The mouse wheel over a focused number field changed the amount without notice (bug 18 Nov 2026:
+  // unit price 10 → 9 in the F1 form). Every form: the wheel takes the focus off the field instead,
+  // so the page scrolls and the amount stays as typed.
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      const el = document.activeElement as HTMLInputElement | null;
+      if (el && el.tagName === 'INPUT' && el.type === 'number' && e.target === el) el.blur();
+    };
+    document.addEventListener('wheel', onWheel, { capture: true, passive: true });
+    return () => document.removeEventListener('wheel', onWheel, { capture: true });
+  }, []);
+
   useEffect(() => {
     if (process.env.NODE_ENV === 'production') {
       onServiceWorkerUpdate(() => {

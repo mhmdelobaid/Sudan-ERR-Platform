@@ -67,6 +67,14 @@ const ALLOWED_STATUS = new Set([
 
 const HIDDEN_STATUSES = ['active', 'completed'] as const;
 
+/** Filters by the response's own status names (services/responseStatus.ts), as the Project Status page sends them. */
+const RESPONSE_FILTER: Record<string, string[]> = {
+  pending: ['pending'],
+  checkin: ['feedback'],
+  waiting: ['screened', 'approved'],
+  suspended: ['rejected'],
+};
+
 function parseIntParam(v: unknown, fallback: number): number {
   const n = parseInt(String(v ?? ''), 10);
   return Number.isFinite(n) && n >= 0 ? n : fallback;
@@ -119,13 +127,15 @@ async function enrichActivities(client: SupabaseClient, project: any, language: 
       ? JSON.parse(project.planned_activities)
       : project.planned_activities;
 
+  // Each activity is one row with its English name and an Arabic column (activity_name_ar); filtering by
+  // language found nothing in Arabic, so the page showed the activity's id (bug 18 Nov 2026).
+  const isAr = String(language || '').startsWith('ar');
   const { data: activities } = await client
     .from('planned_activities')
-    .select('id, activity_name')
-    .eq('language', language || 'en');
+    .select('id, activity_name, activity_name_ar');
 
   const activityMap = (activities || []).reduce((map: Record<string, string>, a: any) => {
-    map[a.id] = a.activity_name;
+    map[a.id] = (isAr && a.activity_name_ar) || a.activity_name;
     return map;
   }, {});
 
@@ -244,7 +254,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const limit = Math.min(parseIntParam(req.query.limit, 20) || 20, 50);
     const offset = parseIntParam(req.query.offset, 0);
     const statusRaw = typeof req.query.status === 'string' ? req.query.status.trim() : '';
-    const status = statusRaw && ALLOWED_STATUS.has(statusRaw) ? statusRaw : '';
+    const statusList = RESPONSE_FILTER[statusRaw] || (statusRaw && ALLOWED_STATUS.has(statusRaw) ? [statusRaw] : []);
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
 
     let listQuery = prod
@@ -260,8 +270,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         `emergency_room_id.in.${quoteIn(scope.roomIds)},err_id.in.${quoteIn(errKeys)}`
       );
     }
-    if (status) {
-      listQuery = listQuery.eq('status', status);
+    if (statusList.length > 0) {
+      listQuery = listQuery.in('status', statusList);
     } else {
       listQuery = listQuery.not('status', 'in', `(${HIDDEN_STATUSES.join(',')})`);
     }

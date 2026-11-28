@@ -141,6 +141,9 @@ const NewProjectForm:React.FC<NewProjectApplicationProps> = ({
    const [roomState, setRoomState] = useState('');
    const [roomLocality, setRoomLocality] = useState('');
    const [currentDraftId, setCurrentDraftId] = useState<string | undefined>(initialValues?.id);
+   // The room's state in both spellings. An F1 is always filed under its room's state, so the state
+   // field is fixed to it (bug 18 Nov 2026: a room could pick another state). The server checks it too.
+   const [roomStateNames, setRoomStateNames] = useState<{ en: string; ar: string } | null>(null);
    const [editingProject, setEditingProject] = useState<Project | null>(null);
    const router = useRouter();
 
@@ -545,19 +548,54 @@ const NewProjectForm:React.FC<NewProjectApplicationProps> = ({
      setPendingSubmission(null);
    };
 
+   // Look up the room's state (from the room record, not from a draft or the chooser)
+   const formRoomId = roomScope?.emergency_room_id || (initialValues as any)?.emergency_room_id || userErrId || '';
+   useEffect(() => {
+     let cancelled = false;
+     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(formRoomId)) {
+       setRoomStateNames(null);
+       return;
+     }
+     newSupabase
+       .from('emergency_rooms')
+       .select('states ( state_name, state_name_ar )')
+       .eq('id', formRoomId)
+       .maybeSingle()
+       .then(({ data }) => {
+         if (cancelled) return;
+         const st: any = data ? (Array.isArray((data as any).states) ? (data as any).states[0] : (data as any).states) : null;
+         setRoomStateNames(st?.state_name ? { en: st.state_name, ar: st.state_name_ar || st.state_name } : null);
+       }, () => { if (!cancelled) setRoomStateNames(null); });
+     return () => { cancelled = true; };
+   }, [formRoomId]);
+
+   const isArUi = i18n.language === 'ar';
+   const lockedState = roomStateNames ? (isArUi ? roomStateNames.ar : roomStateNames.en) : '';
+   const chainState = editingProject?.state || initialValues?.state || roomScope?.state_name || roomState || '';
+   const chainLocality = editingProject?.locality || initialValues?.locality || roomScope?.locality || (editingProject?.state || initialValues?.state ? '' : roomLocality) || '';
+   // A draft or returned F1 saved under another state moves to the room's state; its locality is then cleared
+   const stateIsRooms = !roomStateNames || !chainState || chainState === roomStateNames.en || chainState === roomStateNames.ar;
+   const initialState = stateIsRooms ? (chainState || lockedState) : lockedState;
+   const initialLocality = stateIsRooms ? chainLocality : '';
+
    // Add this effect outside of Formik
    useEffect(() => {
-     const state = editingProject?.state || initialValues?.state || roomState;
-     if (state && localitiesDict[state]) {
-       setRelevantLocalities(localitiesDict[state]);
+     if (initialState && localitiesDict[initialState]) {
+       setRelevantLocalities(localitiesDict[initialState]);
      }
-   }, [editingProject?.state, initialValues?.state, roomState, localitiesDict]);
+   }, [initialState, localitiesDict]);
 
    return (
      <>
        {isFormSubmitted ? (
-         <div className="space-y-4">
-           <p className="text-white text-base">{t('formSubmitted')}</p>
+         <div className="space-y-4" role="status">
+           <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4">
+             <p className="text-white text-base font-bold mb-1">
+               <Icon name="check_circle" size={20} className="inline-block align-text-bottom me-1 text-emerald-300" />
+               {t('formSubmitted')}
+             </p>
+             <p className="text-sm text-[#a8b6cc] mb-0">{t('formSubmittedNext')}</p>
+           </div>
            <button type="button" onClick={onReturnToMenu} className="app-action-primary">
              {t('returnToMenu')}
            </button>
@@ -580,8 +618,8 @@ const NewProjectForm:React.FC<NewProjectApplicationProps> = ({
                emergency_room_id: roomScope?.emergency_room_id || (initialValues as any)?.emergency_room_id || userErrId,
                grant_segment: roomScope?.grant_segment || (initialValues as any)?.grant_segment || '',
                working_group_id: roomScope?.working_group_id || (initialValues as any)?.working_group_id || '',
-               state: editingProject?.state || initialValues?.state || roomScope?.state_name || roomState || '',
-               locality: editingProject?.locality || initialValues?.locality || roomScope?.locality || (editingProject?.state || initialValues?.state ? '' : roomLocality) || '',
+               state: initialState,
+               locality: initialLocality,
                currency: editingProject?.currency || (initialValues as any)?.currency || 'USD',
                project_objectives: editingProject?.project_objectives || initialValues?.project_objectives || '',
                intended_beneficiaries: editingProject?.intended_beneficiaries || initialValues?.intended_beneficiaries || '',
@@ -685,7 +723,8 @@ const NewProjectForm:React.FC<NewProjectApplicationProps> = ({
                          name="state"
                          as="select"
                          className={FIELD}
-                         disabled={isLoading}
+                         disabled={isLoading || !!roomStateNames}
+                         title={roomStateNames ? t('stateFromRoom') : undefined}
                          onChange={(e) => {
                            const selectedState = e.target.value;
                            setFieldValue('state', selectedState);
@@ -698,12 +737,18 @@ const NewProjectForm:React.FC<NewProjectApplicationProps> = ({
                          }}
                        >
                          <option value="">{t('selectState')}</option>
+                         {values.state && !availableRegions.includes(values.state) && (
+                           <option value={values.state}>{values.state}</option>
+                         )}
                          {availableRegions.map((state_name) => (
                            <option key={state_name} value={state_name}>
                              {state_name}
                            </option>
                          ))}
                        </Field>
+                       {roomStateNames && (
+                         <p className="text-[11px] text-[#8a97ab] mt-0.5 mb-0">{t('stateFromRoom')}</p>
+                       )}
                        {touched.state && errors.state && (
                          <div className="text-red-300 text-xs mt-0.5">{String(errors.state)}</div>
                        )}

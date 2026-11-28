@@ -11,7 +11,8 @@
   },
   "empty": {
     "needsDecision": "No projects are waiting for your group's approval.",
-    "all": "No projects have passed F2 yet."
+    "all": "No projects have passed F2 yet.",
+    "noGroup": "Your account hasn't been added to a working group yet, so no projects show here. Ask an admin to add you to the project's group."
   },
   "card": {
     "room": "Room",

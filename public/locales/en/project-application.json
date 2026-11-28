@@ -27,7 +27,9 @@
   "officerName": "Program Officer Name",
   "enterOfficerName": "Enter the Program Officer's name",
   "submit": "Submit this project",
-  "formSubmitted": "Your project application has been submitted successfully.",
+  "formSubmitted": "Your work plan (F1) has been sent.",
+  "formSubmittedNext": "Follow it under Project Status. It stays Pending until the state reps vote (F2).",
+  "stateFromRoom": "The state comes from the room.",
   "submissionFailed": "Failed to submit project",
   "Supporting hospitals": "Supporting hospitals",
   "Operating the health center in the neighborhood": "Operating the health center in the neighborhood",
@@ -165,6 +167,7 @@
     "protected_field": "A field here can't be changed by you (funding, grant or contract). Those are set at a later step.",
     "report_locked": "This report has been approved, so it can't be changed.",
     "project_required": "Choose the project you are requesting funds from.",
+    "state_not_room": "The work plan must be under the room's own state. Check the state and locality and send again.",
     "project_not_open": "This project isn’t open to new requests in this state. Choose another project, or ask the national team.",
     "project_not_found": "That project no longer exists. Choose another one."
   },

@@ -74,7 +74,7 @@
   "readOnly": "View only — voting is for state reps.",
   "decision": {
     "title": "Committee decision (F2)",
-    "approved": "Screened — sent to the portal for final review and the MOU",
+    "approved": "Screened — sent to the project working group to confirm, then to the intermediate partner for the MOU",
     "conditional": "Conditional — returned to the room for review",
     "rejected": "Rejected",
     "decidedAt": "Decided on",

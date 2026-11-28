@@ -10,6 +10,7 @@ import ProjectFileLink from '../components/ui/ProjectFileLink';
 import Button from '../components/ui/Button';
 import { newSupabase } from '../services/newSupabaseClient';
 import Icon, { IconName } from '../components/ui/Icon';
+import { projectTitle, expenseLabel } from '../services/f1Labels';
 
 type Verdict = 'approve' | 'conditional' | 'reject';
 type Outcome = 'approved' | 'conditional' | 'rejected';
@@ -17,6 +18,7 @@ type Outcome = 'approved' | 'conditional' | 'rejected';
 interface QueueRow {
     id: string;
     project_name: string | null;
+    project_objectives?: string | null; // card title when the F1 has no name
     fund_project_en?: string | null;   // the national project (Direct Fund, ...)
     fund_project_ar?: string | null;
     state: string | null;
@@ -292,7 +294,8 @@ const F2Review: React.FC = () => {
         ) : null;
     const activityName = (id?: string) =>
         (id && detail?.activityNames[id] && (isAr ? detail.activityNames[id].ar : detail.activityNames[id].en)) || '—';
-    const expenseName = (e: LineExpense) => (e.expense && detail?.expenseNames[e.expense]) || e.description || '—';
+    const expenseName = (e: LineExpense) =>
+        (e.expense && detail?.expenseNames[e.expense] && expenseLabel(detail.expenseNames[e.expense], i18n)) || e.description || '—';
 
     const VoteChip: React.FC<{ verdict: Verdict; label?: string }> = ({ verdict, label }) => (
         <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${VERDICT_STYLES[verdict].chip}`}>
@@ -384,7 +387,7 @@ const F2Review: React.FC = () => {
                                             <div className="flex items-start justify-between gap-2">
                                                 <div>
                                                     <FundChip r={q} />
-                                                    <p className="font-bold text-gray-900 mb-0">{q.project_name || '—'}</p>
+                                                    <p className="font-bold text-gray-900 mb-0 line-clamp-2">{projectTitle(q.project_name, q.project_objectives)}</p>
                                                     <p className="text-sm text-gray-600 mb-0">{roomName(q)} · {q.locality || '—'}</p>
                                                     <p className={`text-xs mb-0 ${q.locality_ack ? 'text-emerald-700' : 'text-gray-500'}`}>
                                                         {q.locality_ack ? <><Icon name="check_circle" size={16} className="inline-block align-text-bottom me-1" />{t('localityAck.yes')}</> : t('localityAck.no')}
@@ -440,7 +443,7 @@ const F2Review: React.FC = () => {
                         <section className="bg-white rounded-2xl shadow-md p-4 space-y-3">
                             <div>
                                 <FundChip r={detail.project} />
-                                <h2 className="text-lg font-bold mb-0">{detail.project.project_name || '—'}</h2>
+                                <h2 className="text-lg font-bold mb-0 line-clamp-3">{projectTitle(detail.project.project_name, detail.project.project_objectives, 140)}</h2>
                                 <p className="text-sm text-gray-600 mb-0">
                                     {roomName(detail.project)} · {detail.project.locality || '—'} · {t('card.version')} {detail.project.version}
                                 </p>
@@ -677,10 +680,12 @@ const F2Review: React.FC = () => {
 
                         <Button icon="arrow_back" text={t('backToList')} onClick={closeProject} className="w-full" />
 
-                        {/* Sticky submit bar */}
+                        {/* Submit bar: sticky inside the page column, not fixed to the whole window, so it never
+                            covers the side bar's sign-out (computers) or the bottom bar (phones). Bug 18 Nov 2026. */}
                         {detail.can_vote && (
-                            <div className="fixed bottom-0 inset-x-0 bg-white/95 border-t border-gray-200 p-3 z-50">
-                                <div className="max-w-3xl mx-auto space-y-1">
+                            <div className="sticky z-30 bg-white/95 border border-gray-200 rounded-2xl shadow-md p-3"
+                                 style={{ bottom: 'calc(var(--app-shell-bottom-nav-h, 0px) + 0.5rem)' }}>
+                                <div className="space-y-1">
                                     {!ballotComplete && (
                                         <p className="text-xs text-gray-600 mb-0 text-center">
                                             {t('missing', { done: doneCount, total: detail.lines.length })}
