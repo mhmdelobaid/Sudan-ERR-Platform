@@ -37,7 +37,8 @@ export default function F1OcrUpload({ onBack, onOcrComplete, showCurrency = true
   const locale = router.locale || 'en';
   const [scope, setScope] = useState<F1ScopeValue>(emptyF1Scope);
   const [currency, setCurrency] = useState<'USD' | 'SDG'>('SDG');
-  // The rate is set per state by the partner (/state-rates); the F1 has no rate field (decision 10 Nov 2026)
+  // The rate is set per state (state_exchange_rates, read through /api/state-rates); the F1 has no rate field.
+  // The State rates page was removed on 30 Nov 2026 (Yung); rates are now kept outside the app.
   const [stateRates, setStateRates] = useState<Record<string, number>>({});
   const [stateNamesAr, setStateNamesAr] = useState<Record<string, string>>({});
   const [file, setFile] = useState<File | null>(null);
