@@ -14,6 +14,7 @@ import {
   Users,
   UserCircle,
   Languages,
+  Inbox,
 } from 'lucide-react';
 import { useLayoutPreference } from '../../hooks/useLayoutPreference';
 import OfflineStatusIndicator from './OfflineStatusIndicator';
@@ -56,9 +57,12 @@ function navFor(role: string | null): NavItem[] {
       { href: '/f-system/f4-f5', labelKey: 'nav.f4f5' },
     ],
   };
+  // The ticket desk (admins and superadmins only, 30 Nov 2026)
+  const tickets: NavItem = { href: '/tickets', labelKey: 'nav.tickets', icon: Inbox };
+  const isAdmin = role === 'admin' || role === 'superadmin';
   // While the role is still loading, show the room set (the most common)
   if (!role || isRoomRole(role)) {
-    return [home, fsystem, dashboard, { href: '/offline-mode', labelKey: 'nav.offline', icon: WifiOff }];
+    return [home, fsystem, dashboard, ...(isAdmin ? [tickets] : []), { href: '/offline-mode', labelKey: 'nav.offline', icon: WifiOff }];
   }
   return [home, dashboard];
 }

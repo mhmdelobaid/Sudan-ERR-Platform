@@ -33,7 +33,8 @@
     "f3": "F3 Contracts",
     "f3Long": "F3 Contract (MOU)",
     "f4f5": "F4 & F5 Reports",
-    "wg": "Working group"
+    "wg": "Working group",
+    "tickets": "Tickets"
   },
   "offlineBar": {
     "offline": "No internet. Saved reports will be sent when you're back online ({{count}} waiting).",
