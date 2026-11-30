@@ -1,7 +1,7 @@
-// User management: every user with role, access scope and status; change role, room, status, name and visible
-// states; import lists of people; activate them and send password links. The database logs every change.
-// Superadmins can do everything. Admins (support, 30 Nov 2026) only look people up and send password links, and only
-// to ERR and screening accounts (can_link) — never to admin, superadmin, support or partner accounts.
+// User management (superadmins and admins, 30 Nov 2026): every user with role, access scope and status; change role,
+// room, status, name and visible states; import lists of people; activate them and send password links.
+// The database refuses anyone else and logs every change. An admin can't edit, link or make a superadmin
+// (can_touch = false on superadmin rows for admins); only a superadmin can.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +18,7 @@ interface UserRow {
     locality: string | null; locality_ar: string | null; state: string | null; state_ar: string | null;
     can_see_all_states: boolean; visible_states: string[]; created_at: string | null; last_sign_in_at: string | null; is_me: boolean;
     position?: string | null; officer_position?: 'program' | 'finance' | 'reporting' | null; imported_at?: string | null; last_link_at?: string | null; last_link_method?: 'email' | 'copy' | null; link_count?: number;
-    can_link?: boolean;
+    can_touch?: boolean;
 }
 interface Room {
     id: string; name: string | null; name_ar: string | null; type: string | null; err_code: string | null; status: string | null;
@@ -67,8 +67,9 @@ const UserManagement: React.FC = () => {
     const errorText = (code?: string) => t(`errors.${code || 'server_error'}`, { defaultValue: t('errors.server_error') });
 
     const [auth, setAuth] = useState<'loading' | 'ok' | 'denied'>('loading');
-    // Superadmin: everything. Admin: look up and password links only.
     const [isSuper, setIsSuper] = useState(false);
+    // Admins can't act on superadmin accounts (the database says so per row)
+    const canTouch = (u: UserRow) => u.can_touch !== false;
     const [users, setUsers] = useState<UserRow[]>([]);
     const [rooms, setRooms] = useState<Room[]>([]);
     const [states, setStates] = useState<StateOpt[]>([]);
@@ -273,7 +274,7 @@ const UserManagement: React.FC = () => {
         if (u.last_link_at) return t(u.last_link_method === 'copy' ? 'link.copiedOn' : 'link.emailedOn', { date: fmtDate(u.last_link_at), count: u.link_count || 1 });
         return t('link.none');
     };
-    const selectable = (u: UserRow) => isSuper && u.status !== 'active' && !u.is_me;
+    const selectable = (u: UserRow) => u.status !== 'active' && !u.is_me && canTouch(u);
     const toggle = (id: string) => setSelected(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
     const roomsFor = (role: string) => {
@@ -310,7 +311,7 @@ const UserManagement: React.FC = () => {
                     <select className={input} disabled={u.is_me} value={draft.role}
                         onChange={e => { const role = e.target.value; const need = ROOM_FOR[role]; const cur = rooms.find(r => r.id === draft.err_id);
                             setDraft({ ...draft, role, err_id: need && (need === 'any' || cur?.type === need) ? draft.err_id : '' }); }}>
-                        {ROLES.map(r => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
+                        {ROLES.filter(r => isSuper || r !== 'superadmin').map(r => <option key={r} value={r}>{t(`role.${r}`)}</option>)}
                     </select>
                 </label>
                 <label className="block">
@@ -374,9 +375,9 @@ const UserManagement: React.FC = () => {
         </div>
     );
 
-    const quickActions = (u: UserRow) => !u.is_me && (isSuper || (u.status === 'active' && u.can_link)) && (
+    const quickActions = (u: UserRow) => !u.is_me && canTouch(u) && (
         <div className="flex flex-wrap gap-2">
-            {isSuper && u.status !== 'active' && (
+            {u.status !== 'active' && (
                 <button type="button" disabled={busy === u.id} onClick={() => save(u, { status: 'active' }, t('activated'))}
                     className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 inline-flex items-center justify-center gap-1.5"><Icon name="how_to_reg" size={16} />{busy === u.id ? t('saving') : t('activate')}</button>
             )}
@@ -386,8 +387,8 @@ const UserManagement: React.FC = () => {
                         className="rounded-lg border border-brand-blue/50 bg-white px-3 py-1.5 text-xs font-semibold text-brand-blue disabled:opacity-50 inline-flex items-center justify-center gap-1.5"><Icon name="mail" size={16} />{t('link.email')}</button>
                     <button type="button" disabled={busy === u.id} onClick={() => sendLink(u, 'copy')}
                         className="rounded-lg border border-brand-blue/50 bg-white px-3 py-1.5 text-xs font-semibold text-brand-blue disabled:opacity-50 inline-flex items-center justify-center gap-1.5"><Icon name="content_copy" size={16} />{t('link.copy')}</button>
-                    {isSuper && <button type="button" disabled={busy === u.id} onClick={() => save(u, { status: 'suspended' }, t('suspendedMsg'))}
-                        className="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 disabled:opacity-50 inline-flex items-center justify-center gap-1.5"><Icon name="block" size={16} />{t('suspend')}</button>}
+                    <button type="button" disabled={busy === u.id} onClick={() => save(u, { status: 'suspended' }, t('suspendedMsg'))}
+                        className="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 disabled:opacity-50 inline-flex items-center justify-center gap-1.5"><Icon name="block" size={16} />{t('suspend')}</button>
                 </>
             )}
         </div>
@@ -399,15 +400,15 @@ const UserManagement: React.FC = () => {
                 <header className="bg-white rounded-2xl shadow-md p-4 flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h1 className="text-xl font-bold text-gray-900 mb-0">{t('title')}</h1>
-                        <p className="text-sm text-gray-600 mb-0">{isSuper ? t('subtitle') : t('subtitleSupport')}</p>
+                        <p className="text-sm text-gray-600 mb-0">{t('subtitle')}</p>
                     </div>
-                    {isSuper && !showImport && (
+                    {!showImport && (
                         <button type="button" onClick={() => { setShowImport(true); setMessage(null); }}
                             className="rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white inline-flex items-center justify-center gap-1.5"><Icon name="group_add" size={18} />{t('import.open')}</button>
                     )}
                 </header>
 
-                {isSuper && showImport && (
+                {showImport && (
                     <ImportPanel rooms={rooms} isAr={isAr} t={t} getHeaders={authHeaders}
                         onClose={() => setShowImport(false)} onImported={() => { load(); setStatusFilter('pending'); }} />
                 )}
@@ -537,13 +538,13 @@ const UserManagement: React.FC = () => {
                                                 <td className="p-3 text-gray-600 whitespace-nowrap">{fmtDate(u.last_sign_in_at)}</td>
                                                 <td className="p-3">
                                                     <div className="flex flex-wrap gap-2">
-                                                        {isSuper && <button type="button" onClick={() => (editing === u.id ? (setEditing(null), setDraft(null)) : openEdit(u))}
+                                                        {canTouch(u) && <button type="button" onClick={() => (editing === u.id ? (setEditing(null), setDraft(null)) : openEdit(u))}
                                                             className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-800 inline-flex items-center justify-center gap-1.5"><Icon name="edit" size={16} />{t('edit')}</button>}
                                                         {quickActions(u)}
                                                     </div>
                                                 </td>
                                             </tr>
-                                            {isSuper && editing === u.id && <tr><td colSpan={7} className="px-3 pb-3">{editor(u)}</td></tr>}
+                                            {editing === u.id && <tr><td colSpan={7} className="px-3 pb-3">{editor(u)}</td></tr>}
                                         </React.Fragment>
                                     ))}
                                 </tbody>
@@ -569,11 +570,11 @@ const UserManagement: React.FC = () => {
                                     <p className="text-xs text-gray-500 mb-0">{t('col.lastSignIn')}: {fmtDate(u.last_sign_in_at)}</p>
                                     {linkStatus(u) && <p className="text-xs text-gray-500 mb-0">{linkStatus(u)}</p>}
                                     <div className="flex flex-wrap gap-2 pt-1">
-                                        {isSuper && <button type="button" onClick={() => (editing === u.id ? (setEditing(null), setDraft(null)) : openEdit(u))}
+                                        {canTouch(u) && <button type="button" onClick={() => (editing === u.id ? (setEditing(null), setDraft(null)) : openEdit(u))}
                                             className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-800 inline-flex items-center justify-center gap-1.5"><Icon name="edit" size={16} />{t('edit')}</button>}
                                         {quickActions(u)}
                                     </div>
-                                    {isSuper && editing === u.id && editor(u)}
+                                    {editing === u.id && editor(u)}
                                 </li>
                             ))}
                         </ul>

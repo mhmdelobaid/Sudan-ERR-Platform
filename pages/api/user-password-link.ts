@@ -1,4 +1,4 @@
-// Password link for an ACTIVE account: superadmins for anyone, admins for ERR and screening accounts only.
+// Password link for an ACTIVE account: superadmins and admins (admins never for a superadmin account).
 // POST { user_id, method: 'email' } — Supabase emails the person a link to create their password
 // POST { user_id, method: 'copy'  } — returns a one-time link for the admin to send (e.g. on WhatsApp)
 // Either way the link opens /update-password. A new link replaces any older one for that person.

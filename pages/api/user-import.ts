@@ -1,9 +1,9 @@
-// Account import, superadmin only.
+// Account import, superadmins and admins.
 // POST { action: 'check',  rows: [{ row, name, email, role, err_id }] }            — what's wrong with each row (no writes)
 // POST { action: 'import', batch_id, rows: [{ row, name, email, role, err_id, position }] } (≤ 25 rows per call)
 //      — creates a login for each good row (no password anyone knows) and a pending user. Nothing is emailed:
 //        the person gets a password link only after an admin activates them (see /api/user-password-link).
-// The database refuses anyone who isn't a superadmin, re-checks every row and logs each import in audit_logs.
+// The database refuses anyone who isn't a superadmin or admin, re-checks every row and logs each import in audit_logs.
 import { randomBytes, randomUUID } from 'crypto';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getCaller, sendRpcError, withJsonErrors, isUuid } from '../../services/f2Api';

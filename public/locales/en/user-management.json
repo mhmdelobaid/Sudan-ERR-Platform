@@ -103,7 +103,8 @@
     "login_not_found": "No login found for this account.",
     "invalid_method": "Invalid request.",
     "invalid_user_id": "Invalid user.",
-    "invalid_position": "Pick a valid officer position."
+    "invalid_position": "Pick a valid officer position.",
+    "superadmin_only": "Only a superadmin can change superadmin accounts."
   },
   "import": {
     "open": "Import a list",
@@ -196,6 +197,5 @@
     "finance": "Finance officer",
     "reporting": "Reporting officer"
   },
-  "officerNote": "For ERR room accounts only. The room's program officer and finance officer sign its F3 contracts, each from their own account. The import list's position column sets this automatically. Project Working Group members (the national project teams) don't sign for a room.",
-  "subtitleSupport": "Look people up and send password links for ERR and screening accounts. Only a superadmin can change accounts."
+  "officerNote": "For ERR room accounts only. The room's program officer and finance officer sign its F3 contracts, each from their own account. The import list's position column sets this automatically. Project Working Group members (the national project teams) don't sign for a room."
 }
