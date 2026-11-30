@@ -43,5 +43,6 @@
   "userGuide": "دليل المستخدم",
   "lccWebsite": "موقع LCC",
   "offlineMode": "وضع عدم الاتصال",
-  "errWebsite": "موقع غرف الطوارئ"
+  "errWebsite": "موقع غرف الطوارئ",
+  "passwordFor": "الحساب: {{email}}"
 }

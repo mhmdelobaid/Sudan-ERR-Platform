@@ -107,6 +107,12 @@ const KNOWN_ERRORS: Record<string, number> = {
     invalid_signature: 400,
     invalid_document: 400,
     already_signed: 409,
+    // Payment confirmations (one per transfer)
+    payment_not_awaiting: 409,
+    payment_incomplete: 409,
+    payment_not_disputed: 409,
+    note_required: 400,
+    invalid_amount: 400,
     // National projects (working groups)
     superadmin_only: 403,
     unknown_state: 400,

@@ -11,6 +11,13 @@ import Icon from '../components/ui/Icon';
 
 const LogoImage = '/brand/err-logo.png';
 
+// A password link can be opened twice (a double tap, a reload, a link preview). The first open uses the
+// one-time token and signs the person in; the second can't use it again. Remember which tokens this tab
+// already used, so the second open goes straight to the form instead of saying "link invalid" (30 Nov 2026).
+const USED_KEY = 'pw-link-used';
+const usedTokens = (): string[] => { try { return JSON.parse(sessionStorage.getItem(USED_KEY) || '[]'); } catch { return []; } };
+const markUsed = (h: string) => { try { sessionStorage.setItem(USED_KEY, JSON.stringify([...usedTokens(), h].slice(-5))); } catch { /* private mode */ } };
+
 const UpdatePassword = () => {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -20,6 +27,8 @@ const UpdatePassword = () => {
     const [error, setError] = useState('');
     // 'checking' while the link is read, 'ready' when there is a session to set the password on, 'invalid' otherwise
     const [linkState, setLinkState] = useState<'checking' | 'ready' | 'invalid' | 'saved'>('checking');
+    // Whose password is being set: shown on the form so nobody changes the wrong account's password
+    const [accountEmail, setAccountEmail] = useState<string | null>(null);
     
     const router = useRouter();
     const { t, i18n } = useTranslation('login');
@@ -38,8 +47,9 @@ const UpdatePassword = () => {
             const tokenHash = url.searchParams.get('token_hash');
             let failed = !!(hash.get('error_code') || url.searchParams.get('error_code'));
 
-            if (!failed && tokenHash) {
+            if (!failed && tokenHash && !usedTokens().includes(tokenHash)) {
                 const { error: otpError } = await newSupabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' });
+                if (!otpError) markUsed(tokenHash);
                 failed = !!otpError;
             } else if (!failed && hash.get('access_token') && hash.get('refresh_token')) {
                 const { error: sessionError } = await newSupabase.auth.setSession({
@@ -52,7 +62,12 @@ const UpdatePassword = () => {
             if (tokenHash || url.hash) window.history.replaceState(window.history.state, '', url.pathname);
 
             const { data: { session } } = await newSupabase.auth.getSession();
-            if (!cancelled) setLinkState(!failed && session ? 'ready' : 'invalid');
+            // A link already used in this tab (opened twice) still signed the person in: let them set the password.
+            const reused = !!tokenHash && usedTokens().includes(tokenHash);
+            if (!cancelled) {
+                setAccountEmail(session?.user?.email || null);
+                setLinkState(session && (!failed || reused) ? 'ready' : 'invalid');
+            }
         })().catch(() => { if (!cancelled) setLinkState('invalid'); });
         return () => { cancelled = true; };
     }, []);
@@ -106,6 +121,9 @@ const UpdatePassword = () => {
                 />
                 <h1 className="text-xl font-bold text-center">{t('updatePasswordTitle')}</h1>
                 {linkState === 'ready' && <p className="mt-2 text-center text-gray-600 max-w-xs">{t('updatePasswordHint')}</p>}
+                {linkState === 'ready' && accountEmail && (
+                    <p className="mt-1 text-center text-sm font-semibold text-gray-800 max-w-xs">{t('passwordFor', { email: accountEmail })}</p>
+                )}
             </div>
 
             {linkState === 'saved' && <p className="w-full max-w-xs text-center text-green-700">{t('passwordSavedOpenApp')}</p>}

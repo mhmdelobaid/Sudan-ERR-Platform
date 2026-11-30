@@ -1,11 +1,11 @@
 // POST /api/signatures/sign — the caller signs one document with their saved signature.
-// Body: { doc_type: 'f1' | 'f3' | 'f4' | 'f5', doc_id }
+// Body: { doc_type: 'f1' | 'f3' | 'f4' | 'f5' | 'pc', doc_id }   (pc = payment confirmation: the finance officer confirms a transfer arrived)
 // The database (sign_document) checks everything: the caller's officer position for that document, their room,
 // a saved signature, the document's state (e.g. F3: the partner signed first), and that they haven't signed it yet.
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getCaller, isUuid, sendRpcError, withJsonErrors } from '../../../services/f2Api';
 
-const DOC_TYPES = ['f1', 'f3', 'f4', 'f5'];
+const DOC_TYPES = ['f1', 'f3', 'f4', 'f5', 'pc'];
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
     if (req.method !== 'POST') {

@@ -159,5 +159,20 @@
     "cash": "Cash",
     "bank transfer": "Bank transfer",
     "mobile money": "Mobile money"
+  },
+  "pc": {
+    "title": "Transfers (payment confirmations)",
+    "n": "Transfer",
+    "date": "Transfer date",
+    "amount": "Amount",
+    "recipient": "Received by",
+    "statusLabel": "Status",
+    "signature": "Finance officer",
+    "received": "Received",
+    "status": {
+      "awaiting": "Waiting for the finance officer",
+      "confirmed": "Received",
+      "disputed": "Amount reported as different"
+    }
   }
 }

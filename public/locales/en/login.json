@@ -43,5 +43,6 @@
   "userGuide": "User guide",
   "lccWebsite": "LCC website",
   "offlineMode": "Offline mode",
-  "errWebsite": "ERR website"
+  "errWebsite": "ERR website",
+  "passwordFor": "Account: {{email}}"
 }

@@ -10,6 +10,8 @@ import { useTranslation } from 'react-i18next';
 import StatusChip from '../components/ui/StatusChip';
 import { newSupabase } from '../services/newSupabaseClient';
 import Icon from '../components/ui/Icon';
+import PaymentFiles from '../components/payments/PaymentFiles';
+import { ProjectPayment, fetchProjectPayments } from '../components/signatures/signApi';
 
 type Num = number | string | null | undefined;
 interface Line {
@@ -64,6 +66,9 @@ const ProjectFile: React.FC = () => {
     const id = typeof router.query.id === 'string' ? router.query.id : '';
 
     const [data, setData] = useState<FileData | null>(null);
+    // Transfers of this project (payment confirmations), shown under the contract. Loaded on their own so the
+    // file still opens if they can't be read.
+    const [payments, setPayments] = useState<ProjectPayment[]>([]);
     const [error, setError] = useState<string | null>(null);
     // The step being printed: only that step's section is in the PDF
     const [printStep, setPrintStep] = useState<Step | null>(null);
@@ -80,6 +85,7 @@ const ProjectFile: React.FC = () => {
             const body = await res.json().catch(() => ({}));
             if (!res.ok || !body.success) throw new Error(body.code || 'server_error');
             setData(body as FileData);
+            if ((body as FileData).f3) fetchProjectPayments(id).then(setPayments).catch(() => setPayments([]));
         })().catch((e: any) => setError(t(`errors.${e?.message}`, { defaultValue: t('errors.server_error') })));
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [router.isReady, id]);
@@ -437,6 +443,68 @@ const ProjectFile: React.FC = () => {
                                     </div>
                                 );
                             })}
+                        </div>
+                    )}
+                    {/* Transfers: one payment confirmation per transfer, confirmed by the room's finance officer */}
+                    {data.f3 && payments.length > 0 && (
+                        <div className="pf-keep mt-3 space-y-2">
+                            <h3 className="text-base font-bold text-gray-900 mb-0">{t('pc.title')}</h3>
+                            <div className="overflow-x-auto">
+                                <table className="w-full border-collapse text-sm">
+                                    <thead>
+                                        <tr>
+                                            <th className={th}>{t('pc.n')}</th>
+                                            <th className={th}>{t('pc.date')}</th>
+                                            <th className={`${th} text-end`}>{t('pc.amount')}</th>
+                                            <th className={th}>{t('pc.recipient')}</th>
+                                            <th className={th}>{t('pc.statusLabel')}</th>
+                                            <th className={th}>{t('pc.signature')}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {payments.map(pm => {
+                                            const s = pm.signatures?.finance;
+                                            return (
+                                                <tr key={pm.id}>
+                                                    <td className={td}>{pm.tranche_no}</td>
+                                                    <td className={td}>{fmtDate(pm.transfer_date)}</td>
+                                                    <td className={tdNum}><bdi dir="ltr">{fmt(pm.amount)} {pm.currency}</bdi></td>
+                                                    <td className={td}><bdi>{text(pm.recipient_name)}</bdi></td>
+                                                    <td className={td}>
+                                                        <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${pm.status === 'confirmed' ? 'bg-emerald-100 text-emerald-900' : pm.status === 'disputed' ? 'bg-amber-100 text-amber-900' : 'bg-blue-100 text-blue-900'}`}>
+                                                            {t(`pc.status.${pm.status}`)}
+                                                        </span>
+                                                        {pm.status === 'disputed' && (
+                                                            <span className="block text-xs text-gray-700 mt-1">
+                                                                {t('pc.received')}: <bdi dir="ltr">{pm.received_amount === null || pm.received_amount === undefined ? '—' : `${fmt(pm.received_amount)} ${pm.currency}`}</bdi>
+                                                                {pm.dispute_note && <> · “<bdi>{pm.dispute_note}</bdi>”</>}
+                                                            </span>
+                                                        )}
+                                                    </td>
+                                                    <td className={td}>
+                                                        {s ? (
+                                                            <>
+                                                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                                <img src={s.image} alt={t('f3.sig.alt', { name: s.name })} className="h-10 w-28 object-contain bg-white" />
+                                                                <span className="block text-xs font-semibold text-gray-900">{s.name}</span>
+                                                                <span className="block text-xs text-gray-500">{fmtDate(s.signed_at)}</span>
+                                                            </>
+                                                        ) : <span className="text-xs text-gray-500">{t('f3.sig.notSigned')}</span>}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div className="pf-screen-only space-y-2">
+                                {payments.filter(pm => pm.files?.length).map(pm => (
+                                    <div key={pm.id}>
+                                        <span className="block text-xs font-semibold text-gray-700">{t('pc.n')} {pm.tranche_no}</span>
+                                        <PaymentFiles files={pm.files} />
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     )}
                 </Section>

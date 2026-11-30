@@ -16,7 +16,7 @@ interface Props {
     title: string;               // e.g. the MOU code or project name
     summary?: React.ReactNode;   // a few fields about the document
     roomName: string;
-    onSigned: (complete: boolean) => void;
+    onSigned: (complete: boolean, projectActivated?: boolean) => void;
     onClose: () => void;
 }
 
@@ -60,7 +60,7 @@ const SignConfirm: React.FC<Props> = ({ docType, docId, projectId, title, summar
                 setSaved(r.signature_png);
             }
             const result = await signDocument(docType, docId);
-            onSigned(!!result.complete);
+            onSigned(!!result.complete, !!result.project_activated);
         } catch (e: any) {
             const code = errorCode(e?.message);
             setError(t(`errors.${code}`, { defaultValue: t('errors.server_error') }));
@@ -84,7 +84,7 @@ const SignConfirm: React.FC<Props> = ({ docType, docId, projectId, title, summar
                 {projectId && (
                     <div className="space-y-1">
                         <p className="text-xs text-gray-500 mb-0">{t('confirm.read')}</p>
-                        <ProjectFileLink projectId={projectId} step={docType} />
+                        <ProjectFileLink projectId={projectId} step={docType === 'pc' ? 'f3' : docType} />
                     </div>
                 )}
 
