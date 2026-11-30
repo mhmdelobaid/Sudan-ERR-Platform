@@ -1,8 +1,8 @@
-// Password link for an ACTIVE account, superadmin only.
+// Password link for an ACTIVE account: superadmins for anyone, admins for ERR and screening accounts only.
 // POST { user_id, method: 'email' } — Supabase emails the person a link to create their password
 // POST { user_id, method: 'copy'  } — returns a one-time link for the admin to send (e.g. on WhatsApp)
 // Either way the link opens /update-password. A new link replaces any older one for that person.
-// The database checks the caller is a superadmin and the account is active, and logs every link.
+// The database checks who may link whom (um_link_target / um_link_sent), that the account is active, and logs every link.
 import { NextApiRequest, NextApiResponse } from 'next';
 import { getCaller, sendRpcError, withJsonErrors, isUuid } from '../../services/f2Api';
 import { getAdminClient, getEmailClient, siteOrigin } from '../../services/supabaseAdmin';

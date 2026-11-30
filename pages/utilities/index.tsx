@@ -13,7 +13,7 @@ export default function UtilitiesPage() {
 
   const items = [
     { href: '/profile', title: t('cards.profile.title'), desc: t('cards.profile.sub'), icon: UserCircle, accent: 'bg-surface-muted text-brand-deep', show: true },
-    { href: '/user-management', title: t('cards.users.title'), desc: t('cards.users.sub'), icon: UserCog, accent: 'bg-surface-muted text-brand-deep', show: role === 'superadmin' },
+    { href: '/user-management', title: t('cards.users.title'), desc: t('cards.users.sub'), icon: UserCog, accent: 'bg-surface-muted text-brand-deep', show: role === 'superadmin' || role === 'admin' },
     { href: '/projects-admin', title: t('cards.fundProjects.title'), desc: t('cards.fundProjects.sub'), icon: FolderKanban, accent: 'bg-surface-warm text-brand-darker', show: role === 'superadmin' },
     { href: '/feedback', title: t('cards.feedback.title'), desc: t('cards.feedback.sub'), icon: MessageSquare, accent: 'bg-surface-muted text-brand-deep', show: true },
     { href: '/my-tickets', title: t('cards.myTickets.title'), desc: t('cards.myTickets.sub'), icon: MessagesSquare, accent: 'bg-surface-muted text-brand-deep', show: true },

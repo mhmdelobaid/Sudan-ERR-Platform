@@ -135,7 +135,7 @@ export default function HomePage() {
       <HomeSection title={t('home.utilities')} href="/utilities">
         <HomeCard href="/profile" title={t('cards.profile.title')} subtitle={t('cards.profile.sub')}
           illustration={FeedbackScene} wash="bg-[#9BB0D4]" />
-        {role === 'superadmin' && (
+        {(role === 'superadmin' || role === 'admin') && (
           <HomeCard href="/user-management" title={t('cards.users.title')} subtitle={t('cards.users.sub')}
             illustration={DashboardScene} wash="bg-[#BCCBE3]" />
         )}

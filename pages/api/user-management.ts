@@ -1,4 +1,4 @@
-// User management, superadmin only.
+// User management: GET for superadmins and admins (look-up), POST for superadmins only.
 // GET  /api/user-management                       — every user + the rooms and states to pick from
 // POST /api/user-management { user_id, changes }  — change one user's role, status, room, name, visible states or officer position
 // The database checks the caller is a superadmin (um_users / um_update_user) and logs every change in audit_logs.
