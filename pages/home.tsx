@@ -145,6 +145,12 @@ export default function HomePage() {
         )}
         <HomeCard href="/feedback" title={t('cards.feedback.title')} subtitle={t('cards.feedback.sub')}
           illustration={FeedbackScene} wash="bg-[#4A6798]" />
+        <HomeCard href="/my-tickets" title={t('cards.myTickets.title')} subtitle={t('cards.myTickets.sub')}
+          illustration={FeedbackScene} wash="bg-[#9BB0D4]" />
+        {isAdmin && (
+          <HomeCard href="/tickets" title={t('cards.tickets.title')} subtitle={t('cards.tickets.sub')}
+            illustration={DashboardScene} wash="bg-brand-orangeSoft" />
+        )}
         {room && (
           <HomeCard href="/offline-mode" title={t('cards.offline.title')} subtitle={t('cards.offline.sub')}
             illustration={OfflineScene} wash="bg-brand-orangeSoft" />

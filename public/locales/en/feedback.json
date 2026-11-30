@@ -59,12 +59,13 @@
     "buttons": {
       "submit": "Send",
       "submitting": "Sending...",
-      "another": "Send another request"
+      "another": "Send another request",
+      "myTickets": "My tickets"
     },
     "success": {
       "title": "Thank you, we received your request",
       "reference": "Reference: {{ref}}",
-      "delivered": "It has reached the app team.",
+      "delivered": "It has reached the app team. Follow it and see their reply under My tickets.",
       "queued": "Your request is saved and will reach the team shortly."
     },
     "errors": {

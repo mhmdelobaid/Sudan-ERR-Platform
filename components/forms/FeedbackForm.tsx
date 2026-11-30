@@ -80,10 +80,11 @@ const FeedbackForm = ({ onReturnToMenu }: FeedbackFormProps) => {
                     <p className="font-bold text-lg mb-1">{t('tickets.success.title')}</p>
                     <p className="text-gray-700">{t('tickets.success.reference', { ref: result.reference })}</p>
                     <p className="text-gray-700 mt-1">
-                        {result.delivered ? t('tickets.success.delivered') : t('tickets.success.queued')}
+                        {t('tickets.success.delivered')}
                     </p>
                 </div>
                 <div className="flex flex-col gap-2">
+                    <Button icon="forum" text={t('tickets.buttons.myTickets')} onClick={() => { window.location.href = '/my-tickets'; }} className="w-full" />
                     <Button icon="add" text={t('tickets.buttons.another')} onClick={reset} className="w-full" />
                     <Button icon="arrow_back" text={t('buttons.returnToMenu')} onClick={onReturnToMenu} className="w-full" />
                 </div>

@@ -1,0 +1,103 @@
+{
+  "title": "Tickets",
+  "loading": "Loading...",
+  "adminsOnly": "This page is for admins only.",
+  "empty": "No tickets here.",
+  "counters": {
+    "overdue": "Overdue",
+    "open": "New",
+    "in_progress": "In progress",
+    "waiting": "Waiting for sender",
+    "resolved": "Resolved"
+  },
+  "filters": {
+    "status": "Status",
+    "type": "Type",
+    "priority": "Priority",
+    "all": "All",
+    "active": "Not resolved"
+  },
+  "status": {
+    "open": "New",
+    "in_progress": "In progress",
+    "waiting": "Waiting for sender",
+    "resolved": "Resolved"
+  },
+  "priority": {
+    "urgent": "Urgent",
+    "high": "High",
+    "normal": "Normal",
+    "low": "Low"
+  },
+  "type": {
+    "bug": "Bug",
+    "support": "Help request",
+    "feedback": "Feedback"
+  },
+  "policyIntro": "SLA (first reply / resolve):",
+  "sla": {
+    "replyDue": "Reply within {{time}}",
+    "replyOverdue": "Reply overdue by {{time}}",
+    "resolveDue": "Resolve within {{time}}",
+    "resolveOverdue": "Resolve overdue by {{time}}",
+    "resolvedOnTime": "Resolved in {{time}}",
+    "resolvedLate": "Resolved late, in {{time}}",
+    "short": {
+      "replyDue": "Reply · {{time}} left",
+      "replyOverdue": "Reply · {{time}} late",
+      "resolveDue": "Resolve · {{time}} left",
+      "resolveOverdue": "Resolve · {{time}} late"
+    }
+  },
+  "clock": {
+    "reply": "First reply",
+    "resolve": "Resolve",
+    "repliedIn": "Replied in {{time}}",
+    "target": "Target: {{date}}"
+  },
+  "newAnswer": "New answer",
+  "backToList": "All tickets",
+  "description": "What they wrote",
+  "thread": "Conversation",
+  "noMessages": "No replies yet.",
+  "team": "App team",
+  "sender": "Sender",
+  "internalNote": "Internal note",
+  "internalToggle": "Internal note (the sender won't see it)",
+  "replyPlaceholder": "Reply to the sender. They see it under My tickets.",
+  "notePlaceholder": "A note for the admins only.",
+  "sendReply": "Send reply",
+  "saveNote": "Save note",
+  "sending": "Sending...",
+  "replySent": "Reply sent. The sender has been notified.",
+  "noteSaved": "Note saved.",
+  "saved": "Saved.",
+  "github": "Open on GitHub",
+  "mine": {
+    "title": "My tickets",
+    "intro": "What you sent to the app team, and their replies.",
+    "new": "New ticket",
+    "empty": "You haven't sent any tickets yet.",
+    "status": {
+      "open": "Received",
+      "in_progress": "Being worked on",
+      "waiting": "Waiting for your answer",
+      "resolved": "Resolved"
+    },
+    "replies": "Replies: {{count}}",
+    "you": "You",
+    "noReply": "No reply yet. The team will answer here.",
+    "answerPlaceholder": "Write your answer...",
+    "send": "Send",
+    "reopen": "Send and reopen"
+  },
+  "errors": {
+    "admins_only": "This page is for admins only.",
+    "not_found": "This ticket wasn't found.",
+    "invalid_status": "That status isn't valid.",
+    "invalid_priority": "That priority isn't valid.",
+    "invalid_message": "Write a message first (up to 4000 characters).",
+    "unauthorized": "Your session has expired. Please log in again.",
+    "server_error": "Something went wrong. Please try again."
+  }
+}

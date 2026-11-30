@@ -1,0 +1,103 @@
+{
+  "title": "التذاكر",
+  "loading": "جاري التحميل...",
+  "adminsOnly": "هذه الصفحة للمشرفين فقط.",
+  "empty": "لا توجد تذاكر هنا.",
+  "counters": {
+    "overdue": "متأخرة",
+    "open": "جديدة",
+    "in_progress": "قيد المعالجة",
+    "waiting": "بانتظار المرسل",
+    "resolved": "تم حلها"
+  },
+  "filters": {
+    "status": "الحالة",
+    "type": "النوع",
+    "priority": "الأولوية",
+    "all": "الكل",
+    "active": "لم تُحل بعد"
+  },
+  "status": {
+    "open": "جديدة",
+    "in_progress": "قيد المعالجة",
+    "waiting": "بانتظار المرسل",
+    "resolved": "تم حلها"
+  },
+  "priority": {
+    "urgent": "عاجلة",
+    "high": "عالية",
+    "normal": "عادية",
+    "low": "منخفضة"
+  },
+  "type": {
+    "bug": "خطأ في التطبيق",
+    "support": "طلب مساعدة",
+    "feedback": "ملاحظات"
+  },
+  "policyIntro": "مدة الخدمة (أول رد / الحل):",
+  "sla": {
+    "replyDue": "الرد خلال {{time}}",
+    "replyOverdue": "الرد متأخر {{time}}",
+    "resolveDue": "الحل خلال {{time}}",
+    "resolveOverdue": "الحل متأخر {{time}}",
+    "resolvedOnTime": "حُلّت خلال {{time}}",
+    "resolvedLate": "حُلّت متأخرة، خلال {{time}}",
+    "short": {
+      "replyDue": "الرد · متبقي {{time}}",
+      "replyOverdue": "الرد · متأخر {{time}}",
+      "resolveDue": "الحل · متبقي {{time}}",
+      "resolveOverdue": "الحل · متأخر {{time}}"
+    }
+  },
+  "clock": {
+    "reply": "أول رد",
+    "resolve": "الحل",
+    "repliedIn": "تم الرد خلال {{time}}",
+    "target": "الموعد: {{date}}"
+  },
+  "newAnswer": "رد جديد",
+  "backToList": "كل التذاكر",
+  "description": "ما كتبه المرسل",
+  "thread": "المحادثة",
+  "noMessages": "لا توجد ردود بعد.",
+  "team": "فريق التطبيق",
+  "sender": "المرسل",
+  "internalNote": "ملاحظة داخلية",
+  "internalToggle": "ملاحظة داخلية (لن يراها المرسل)",
+  "replyPlaceholder": "اكتب ردك للمرسل. سيراه في «تذاكري».",
+  "notePlaceholder": "ملاحظة للمشرفين فقط.",
+  "sendReply": "أرسل الرد",
+  "saveNote": "احفظ الملاحظة",
+  "sending": "جاري الإرسال...",
+  "replySent": "تم إرسال الرد وإبلاغ المرسل.",
+  "noteSaved": "تم حفظ الملاحظة.",
+  "saved": "تم الحفظ.",
+  "github": "افتح في GitHub",
+  "mine": {
+    "title": "تذاكري",
+    "intro": "ما أرسلته لفريق التطبيق، وردودهم.",
+    "new": "تذكرة جديدة",
+    "empty": "لم ترسل أي تذكرة بعد.",
+    "status": {
+      "open": "تم الاستلام",
+      "in_progress": "قيد المعالجة",
+      "waiting": "بانتظار ردك",
+      "resolved": "تم حلها"
+    },
+    "replies": "الردود: {{count}}",
+    "you": "أنت",
+    "noReply": "لا يوجد رد بعد. سيرد الفريق هنا.",
+    "answerPlaceholder": "اكتب ردك...",
+    "send": "أرسل",
+    "reopen": "أرسل وأعد فتح التذكرة"
+  },
+  "errors": {
+    "admins_only": "هذه الصفحة للمشرفين فقط.",
+    "not_found": "لم يُعثر على هذه التذكرة.",
+    "invalid_status": "هذه الحالة غير صحيحة.",
+    "invalid_priority": "هذه الأولوية غير صحيحة.",
+    "invalid_message": "اكتب رسالة أولاً (حتى 4000 حرف).",
+    "unauthorized": "انتهت الجلسة، يرجى تسجيل الدخول مجدداً.",
+    "server_error": "حدث خطأ، حاول مرة أخرى."
+  }
+}

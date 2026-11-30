@@ -119,6 +119,14 @@
     "rates": {
       "title": "Exchange rates",
       "sub": "SDG per USD, by state"
+    },
+    "tickets": {
+      "title": "Tickets",
+      "sub": "Requests from users, with SLA"
+    },
+    "myTickets": {
+      "title": "My tickets",
+      "sub": "What you sent and the replies"
     }
   },
   "f1": {
