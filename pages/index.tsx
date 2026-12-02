@@ -2,21 +2,18 @@ import { useState, useEffect } from 'react';
 import crypto from 'crypto';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { useTranslation } from 'react-i18next';
 import Calculator from '../components/calculator/Calculator';
 import { isUnlocked as wasUnlocked, setUnlocked } from '../services/appLock';
 
 /**
- * The calculator disguise. The right code (then "=") unlocks the app and opens /login, which is also the
+ * The calculator disguise. It works as a normal calculator. The right code (then "=") unlocks the app and opens /login, which is also the
  * landing screen (sign in, offline mode, user guide). Signing out (services/appLock.ts signOutAndLock)
  * clears the session and the unlock, and brings the person back here.
  */
 
 const Home = () => {
-  const { t } = useTranslation('home');
   const router = useRouter();
   const [isUnlocked, setIsUnlocked] = useState(false);
-  const [isLocked, setIsLocked] = useState(false);
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
@@ -33,12 +30,12 @@ const Home = () => {
     }
   }, [checking, isUnlocked, router]);
 
+  // A wrong code does nothing: the calculator keeps working like any calculator, so the disguise holds
+  // (it used to switch to an "app locked" screen, which gave it away — ticket of 30 Nov 2026).
   const handlePinEntry = (pin: string) => {
     if (doesEntryMatchHash(pin)) {
       setUnlocked();
       setIsUnlocked(true);
-    } else {
-      setIsLocked(true);
     }
   };
 
@@ -56,10 +53,6 @@ const Home = () => {
       return false;
     }
   };
-
-  if (isLocked) {
-    return <div>{t('appLocked')}</div>;
-  }
 
   if (checking || isUnlocked) {
     return (

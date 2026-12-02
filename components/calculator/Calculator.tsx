@@ -1,11 +1,13 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Delete } from 'lucide-react';
+import { CalcAction, CalcState, Op, calcReducer, initialCalc } from './engine';
+
+// The calculator disguise. It works as a normal calculator (ticket of 30 Nov 2026); only a plain number then "="
+// is offered as the unlock code, and a wrong code changes nothing. The arithmetic lives in ./engine.ts.
 
 interface CalculatorProps {
   onPinEntry: (pin: string) => void;
 }
-
-type Op = '+' | '-' | '*' | '/';
 
 const OPS: Record<string, Op> = {
   '+': '+',
@@ -19,6 +21,7 @@ const OPS: Record<string, Op> = {
 
 function formatDisplay(value: string): string {
   if (!value || value === 'Error') return value || '0';
+  if (value.includes('e')) return value; // 1.2e+15: no thousands separators in an exponent
   const neg = value.startsWith('-');
   const raw = neg ? value.slice(1) : value;
   const [intPart, decPart] = raw.split('.');
@@ -37,139 +40,48 @@ function displayFontClass(display: string): string {
 }
 
 const Calculator: React.FC<CalculatorProps> = ({ onPinEntry }) => {
-  const [display, setDisplay] = useState('0');
-  const [stored, setStored] = useState<number | null>(null);
-  const [pendingOp, setPendingOp] = useState<Op | null>(null);
-  const [fresh, setFresh] = useState(true);
-  /** Digits typed since last clear — used for PIN gate (numbers then =) */
-  const [pinBuffer, setPinBuffer] = useState('');
+  const [calc, setCalc] = useState<CalcState>(initialCalc);
+  const calcRef = useRef(calc);
+  const pinRef = useRef(onPinEntry);
+  pinRef.current = onPinEntry;
 
-  const shown = useMemo(() => formatDisplay(display), [display]);
+  const dispatch = useCallback((action: CalcAction) => {
+    const { state, pinAttempt } = calcReducer(calcRef.current, action);
+    calcRef.current = state;
+    setCalc(state);
+    if (pinAttempt) pinRef.current(pinAttempt);
+  }, []);
 
-  const inputDigit = (digit: string) => {
-    setPinBuffer((prev) => (prev + digit).slice(0, 32));
-    setDisplay((prev) => {
-      if (fresh || prev === '0' || prev === 'Error') {
-        setFresh(false);
-        return digit;
+  // A keyboard works too (computer, or a phone with a keyboard)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key;
+      let action: CalcAction | null = null;
+      if (/^[0-9]$/.test(k)) action = { type: 'digit', d: k };
+      else if (k === '.' || k === ',') action = { type: 'dot' };
+      else if (k === 'Enter' || k === '=') action = { type: 'equals' };
+      else if (k === 'Backspace') action = { type: 'back' };
+      else if (k === 'Escape' || k === 'Delete' || k === 'c' || k === 'C') action = { type: 'clear' };
+      else if (k === '%') action = { type: 'percent' };
+      else if (OPS[k]) action = { type: 'op', op: OPS[k] };
+      if (action) {
+        e.preventDefault();
+        dispatch(action);
       }
-      if (prev.replace('-', '').replace('.', '').length >= 12) return prev;
-      return prev + digit;
-    });
-  };
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [dispatch]);
 
-  const inputDot = () => {
-    setDisplay((prev) => {
-      if (fresh || prev === 'Error') {
-        setFresh(false);
-        return '0.';
-      }
-      if (prev.includes('.')) return prev;
-      return `${prev}.`;
-    });
-  };
-
-  const clearAll = () => {
-    setDisplay('0');
-    setStored(null);
-    setPendingOp(null);
-    setFresh(true);
-    setPinBuffer('');
-  };
-
-  const backspace = () => {
-    setPinBuffer((prev) => prev.slice(0, -1));
-    if (fresh && display !== 'Error') return;
-    setDisplay((prev) => {
-      if (prev === 'Error') {
-        setFresh(true);
-        return '0';
-      }
-      const next = prev.length <= 1 || (prev.length === 2 && prev.startsWith('-'))
-        ? '0'
-        : prev.slice(0, -1);
-      if (next === '0' || next === '-') {
-        setFresh(true);
-        return '0';
-      }
-      return next;
-    });
-  };
-
-  const percent = () => {
-    setDisplay((prev) => {
-      const n = parseFloat(prev);
-      if (!Number.isFinite(n)) return 'Error';
-      return String(n / 100);
-    });
-    setFresh(true);
-  };
-
-  const applyOp = (a: number, b: number, op: Op): number => {
-    switch (op) {
-      case '+':
-        return a + b;
-      case '-':
-        return a - b;
-      case '*':
-        return a * b;
-      case '/':
-        return b === 0 ? NaN : a / b;
-      default:
-        return b;
-    }
-  };
-
-  const chooseOp = (label: string) => {
-    const op = OPS[label];
-    if (!op) return;
-    setPinBuffer('');
-    const current = parseFloat(display);
-    if (!Number.isFinite(current)) {
-      setDisplay('Error');
-      setFresh(true);
-      return;
-    }
-    if (stored !== null && pendingOp && !fresh) {
-      const next = applyOp(stored, current, pendingOp);
-      if (!Number.isFinite(next)) {
-        setDisplay('Error');
-        setStored(null);
-        setPendingOp(null);
-        setFresh(true);
-        return;
-      }
-      setStored(next);
-      setDisplay(String(next));
-    } else {
-      setStored(current);
-    }
-    setPendingOp(op);
-    setFresh(true);
-  };
-
-  const equals = () => {
-    if (pinBuffer && !/[+\-*/]/.test(pinBuffer)) {
-      onPinEntry(`${pinBuffer}=`);
-    }
-
-    const current = parseFloat(display);
-    if (stored === null || !pendingOp || !Number.isFinite(current)) {
-      setFresh(true);
-      return;
-    }
-    const next = applyOp(stored, current, pendingOp);
-    if (!Number.isFinite(next)) {
-      setDisplay('Error');
-    } else {
-      const rounded = Math.round(next * 1e10) / 1e10;
-      setDisplay(String(rounded));
-    }
-    setStored(null);
-    setPendingOp(null);
-    setFresh(true);
-    setPinBuffer('');
-  };
+  const shown = useMemo(() => formatDisplay(calc.display), [calc.display]);
+  const inputDigit = (d: string) => dispatch({ type: 'digit', d });
+  const inputDot = () => dispatch({ type: 'dot' });
+  const clearAll = () => dispatch({ type: 'clear' });
+  const backspace = () => dispatch({ type: 'back' });
+  const percent = () => dispatch({ type: 'percent' });
+  const chooseOp = (label: string) => { const op = OPS[label]; if (op) dispatch({ type: 'op', op }); };
+  const equals = () => dispatch({ type: 'equals' });
 
   // Android / Material calculator: rounded rects, teal accents
   const key =
@@ -188,7 +100,7 @@ const Calculator: React.FC<CalculatorProps> = ({ onPinEntry }) => {
   const eqBtn = `${key} bg-[#80cbc4] text-[#003d40] font-semibold`;
 
   const opActive = (label: string) =>
-    Boolean(pendingOp && OPS[label] === pendingOp && fresh);
+    Boolean(calc.op && OPS[label] === calc.op && calc.fresh);
 
   return (
     <div
